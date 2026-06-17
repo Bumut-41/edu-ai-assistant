@@ -1,0 +1,53 @@
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
+
+const errorMessages: Record<string, string> = {
+  AccessDenied:
+    "Bu hizmet yalnızca @eren.k12.tr e-posta adresi ile giriş yapan kurum kullanıcılarına açıktır.",
+  Configuration: "Kimlik doğrulama yapılandırması eksik. Lütfen yöneticinize başvurun.",
+  Default: "Giriş sırasında bir hata oluştu. Lütfen tekrar deneyin.",
+};
+
+interface LoginPageProps {
+  searchParams: Promise<{
+    error?: string;
+    callbackUrl?: string;
+  }>;
+}
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const params = await searchParams;
+  const errorKey = params.error ?? "";
+  const errorMessage = errorMessages[errorKey] ?? (errorKey ? errorMessages.Default : null);
+  const callbackUrl = params.callbackUrl ?? "/";
+
+  return (
+    <div className="mx-auto flex min-h-screen w-full max-w-lg items-center px-4 py-10">
+      <div className="w-full rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+        <p className="text-sm font-medium text-blue-600">Eren K12</p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+          Kurum AI Asistanı
+        </h1>
+        <p className="mt-3 text-sm leading-6 text-slate-600">
+          Devam etmek için kurum Google hesabınızla giriş yapın. Yalnızca{" "}
+          <span className="font-semibold text-slate-800">@eren.k12.tr</span>{" "}
+          e-posta adresleri kabul edilir.
+        </p>
+
+        {errorMessage ? (
+          <p className="mt-5 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
+            {errorMessage}
+          </p>
+        ) : null}
+
+        <div className="mt-8">
+          <GoogleSignInButton callbackUrl={callbackUrl} />
+        </div>
+
+        <p className="mt-6 text-xs leading-5 text-slate-500">
+          Google Education Fundamentals hesabınızla güvenli oturum açarsınız.
+          Bu platform kurum içi kullanım için tasarlanmıştır.
+        </p>
+      </div>
+    </div>
+  );
+}
