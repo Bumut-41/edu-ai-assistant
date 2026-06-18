@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { signOut, useSession } from "next-auth/react";
 import { MessageBubble } from "@/components/MessageBubble";
 import { RoleSelector } from "@/components/RoleSelector";
 import { roleLabels, starterPrompts } from "@/lib/prompts";
 import type { ChatMessage, UserRole } from "@/lib/types";
 
 export function ChatApp() {
-  const { data: session } = useSession();
   const [role, setRole] = useState<UserRole>("teacher");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -111,33 +109,17 @@ export function ChatApp() {
               Gemini Destekli Eğitim Asistanı
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-              Yalnızca <span className="font-medium text-slate-800">@eren.k12.tr</span>{" "}
-              hesaplarıyla erişilebilen, öğretmen, öğrenci ve yönetim için rol
-              tabanlı yapay zeka desteği.
+              Öğretmen, öğrenci ve yönetim için rol tabanlı yapay zeka desteği.
             </p>
-            {session?.user?.email ? (
-              <p className="mt-3 text-xs font-medium text-slate-500">
-                Giriş: {session.user.email}
-              </p>
-            ) : null}
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <button
-              type="button"
-              onClick={() => void signOut({ callbackUrl: "/giris" })}
-              className="rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              Çıkış yap
-            </button>
-            <button
-              type="button"
-              onClick={resetChat}
-              disabled={isLoading || messages.length === 0}
-              className="rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Sohbeti sıfırla
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={resetChat}
+            disabled={isLoading || messages.length === 0}
+            className="rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Sohbeti sıfırla
+          </button>
         </div>
 
         <div className="mt-6">

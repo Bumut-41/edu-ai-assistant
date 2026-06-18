@@ -1,20 +1,10 @@
 import { streamGeminiResponse } from "@/lib/gemini";
-import { requireInstitutionSession } from "@/lib/session";
 import type { ChatRequest } from "@/lib/types";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
-    const session = await requireInstitutionSession();
-
-    if (!session) {
-      return Response.json(
-        { error: "Bu hizmete erişmek için @eren.k12.tr hesabıyla giriş yapmalısınız." },
-        { status: 401 },
-      );
-    }
-
     const body = (await request.json()) as ChatRequest;
 
     if (!body.messages?.length) {
