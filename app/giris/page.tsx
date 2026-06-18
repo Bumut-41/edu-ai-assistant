@@ -1,4 +1,5 @@
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
+import { AccessDeniedActions } from "@/components/AccessDeniedActions";
 
 const errorMessages: Record<string, string> = {
   AccessDenied:
@@ -34,9 +35,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </p>
 
         {errorMessage ? (
-          <p className="mt-5 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
-            {errorMessage}
-          </p>
+          <div className="mt-5">
+            <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
+              {errorMessage}
+            </p>
+            {errorKey === "AccessDenied" ? <AccessDeniedActions /> : null}
+          </div>
         ) : null}
 
         <div className="mt-8">

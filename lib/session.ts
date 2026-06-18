@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 
-const allowedDomain = process.env.ALLOWED_EMAIL_DOMAIN ?? "eren.k12.tr";
+const allowedDomain = (process.env.ALLOWED_EMAIL_DOMAIN ?? "eren.k12.tr").trim().toLowerCase();
 
 export async function requireInstitutionSession() {
   const session = await auth();

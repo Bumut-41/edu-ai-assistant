@@ -1,7 +1,7 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 
-const allowedDomain = process.env.ALLOWED_EMAIL_DOMAIN ?? "eren.k12.tr";
+const allowedDomain = (process.env.ALLOWED_EMAIL_DOMAIN ?? "eren.k12.tr").trim().toLowerCase();
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
@@ -28,21 +28,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return false;
       }
 
-      return email.toLowerCase().endsWith(`@${allowedDomain.toLowerCase()}`);
+      return email.toLowerCase().endsWith(`@${allowedDomain}`);
+    },
+    jwt({ token, user, profile }) {
+      const email =
+        user?.email ??
+        (typeof profile?.email === "string" ? profile.email : undefined);
+
+      if (email) {
+        token.email = email;
+      }
+
+      return token;
     },
     session({ session, token }) {
-      if (session.user && token.email) {
+      if (session.user && typeof token.email === "string") {
         session.user.email = token.email;
       }
 
       return session;
-    },
-    jwt({ token, user }) {
-      if (user?.email) {
-        token.email = user.email;
-      }
-
-      return token;
     },
   },
   trustHost: true,
