@@ -1,5 +1,6 @@
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { AccessDeniedActions } from "@/components/AccessDeniedActions";
+import { getAuthConfigStatus } from "@/lib/auth-config";
 
 const errorMessages: Record<string, string> = {
   AccessDenied:
@@ -17,6 +18,7 @@ interface LoginPageProps {
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
+  const authConfig = getAuthConfigStatus();
   const errorKey = params.error ?? "";
   const errorMessage = errorMessages[errorKey] ?? (errorKey ? errorMessages.Default : null);
   const callbackUrl = params.callbackUrl ?? "/";
@@ -43,8 +45,22 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           </div>
         ) : null}
 
+        {!authConfig.ok ? (
+          <div className="mt-5 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <p className="font-medium">Sunucu yapılandırması eksik</p>
+            <p className="mt-2 leading-6">
+              Vercel ortam değişkenlerinde şu değerler tanımlı değil:{" "}
+              <span className="font-mono">{authConfig.missing.join(", ")}</span>
+            </p>
+            <p className="mt-2 leading-6">
+              Vercel → Settings → Environment Variables bölümünden ekleyip
+              projeyi yeniden deploy edin.
+            </p>
+          </div>
+        ) : null}
+
         <div className="mt-8">
-          <GoogleSignInButton callbackUrl={callbackUrl} />
+          <GoogleSignInButton callbackUrl={callbackUrl} disabled={!authConfig.ok} />
         </div>
 
         <p className="mt-6 text-xs leading-5 text-slate-500">
